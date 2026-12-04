@@ -36,15 +36,15 @@ export default async function handler(req, res) {
   if (name.length < 2 || phone.replace(/\D/g, "").length < 9) return res.status(400).json({ ok: false, error: "invalid" });
 
   let subject, text, image = null;
+  const mt = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(b.image || ""));
+  if (mt && mt[2].length < 3_000_000) image = { ext: mt[1] === "jpeg" ? "jpg" : mt[1], type: "image/" + mt[1], b64: mt[2] };
   if (b.kind === "product") {
     const title = clean(b.title, 150);
     const price = clean(b.price, 60);
     const info = clean(b.info, 300);
     if (!title) return res.status(400).json({ ok: false, error: "invalid" });
     subject = `🛍 Buyurtma: ${title}`;
-    text = `🛍 Mahsulotga qiziqish\n\n📦 ${title}\n💰 Narx: ${price || "—"} (namunaviy)\nℹ️ ${info || "—"}\n\n👤 ${name}\n📞 ${phone}\n\nMen shu mahsulotni sotib olmoqchiman.`;
-    const mt = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(b.image || ""));
-    if (mt && mt[2].length < 3_000_000) image = { ext: mt[1] === "jpeg" ? "jpg" : mt[1], type: "image/" + mt[1], b64: mt[2] };
+    text = `🛍 Mahsulotga qiziqish\n\n📦 ${title}\nℹ️ ${info || "—"}\n\n👤 ${name}\n📞 ${phone}\n\nMen shu mahsulotni sotib olmoqchiman.`;
   } else {
     const topic = clean(b.topic, 80);
     const message = clean(b.message, 1500);
